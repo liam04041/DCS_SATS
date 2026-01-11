@@ -6,16 +6,24 @@
 ██║  ██║██║     ╚════██║    ██╗    ╚════██║██╔══██║   ██║   ╚════██║
 ██████╔╝╚██████╗███████║    ╚═╝    ███████║██║  ██║   ██║   ███████║
 ╚═════╝  ╚═════╝╚══════╝           ╚══════╝╚═╝  ╚═╝   ╚═╝   ╚══════╝
-                                                                    
+================== Simulated Air Traffic System ====================
+
 Author : Liam04041 (Alpha_)
 Version : v1.0
 
 Limitations :
- - Unable to make a plane takeoff from parking after shutdown
+ - Unable to make a plane takeoff from parking after shutdown.
+   DCS AI Logic believes that AI planes that lands won't takeoff again (mission finished)
 
 Known possible upgrades :
- - better overall logic for calculated routes 
-(planes could have a better simulated take and end up way too high on destination)
+ - Better overall logic for calculated routes.
+   (planes could have a better simulated takeoff and end up way too high on destination)
+
+Note :
+   I tried using a bit of OO, but it's my first time doing LUA, 
+   and i don't even know if OO LUA is a thing, so it might suck.
+
+====================================================================
 
 ]]--
 
@@ -27,7 +35,7 @@ local TRAFFIC_COUNT = 70
 local SPAWN_RANDOM_RADIUS = 330000
 local SPAWN_ALT_AFTER_RWY = 300       -- meters
 local CLIMB_DISTANCE = 8000           -- meters
-local GROUND_TIME = 60                -- seconds
+local GROUND_TIME = 180               -- seconds
 local DEBUG_TRAFFIC = false
 
 --------------------------------------------------
@@ -189,7 +197,7 @@ local function spawnRandomInAir(alt)
 end
 
 --------------------------------------------------
--- BUILD TAKEOFF-LIKE ROUTE TOWARDS NEXT AIRPORT
+-- TAKEOFF-LIKE ROUTE LOGIC TOWARDS NEXT AIRPORT
 --------------------------------------------------
 
 function Aircraft:buildDepartureRoute(spawn, runway, destAirbase)
@@ -263,7 +271,7 @@ end
 local Traffic = {}
 
 --------------------------------------------------
--- FIND REAL CLONED GROUP (CRITICAL FIX)
+-- FIND CLONED GROUP AFTER RESPAWN
 --------------------------------------------------
 
 local function findGroupNearPoint(point, radius)
@@ -288,7 +296,7 @@ local function findGroupNearPoint(point, radius)
 end
 
 --------------------------------------------------
--- SEND AIRCRAFT
+-- SEND AIRCRAFT TO ITS NEW DESTINATION
 --------------------------------------------------
 
 local function sendAircraft(id, fromAirbase)
@@ -318,7 +326,7 @@ local function sendAircraft(id, fromAirbase)
         route = t.aircraft:buildDepartureRoute(spawn, rw, dest)
 
     -- ==============================
-    -- INITIAL SPAWN
+    -- INITIAL SPAWN + INITIAL ROUTE LOGIC
     -- ==============================
     else
         spawn = spawnRandomInAir(t.aircraft:getCruiseAltitude())
